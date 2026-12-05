@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { hasSupabaseConfig } from "@/lib/config";
+import { fetchWithTimeout } from "@/lib/supabase-fetch";
 
 export async function getSupabaseServer() {
   if (!hasSupabaseConfig) return null;
@@ -10,6 +11,8 @@ export async function getSupabaseServer() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      // Si Supabase no responde en 8 s, la operación falla con un mensaje en vez de colgar la página.
+      global: { fetch: fetchWithTimeout(8000) },
       cookies: {
         getAll() { return cookieStore.getAll(); },
         setAll(items: Array<{ name: string; value: string; options?: any }>) {

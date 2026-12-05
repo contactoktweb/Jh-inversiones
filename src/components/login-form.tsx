@@ -61,7 +61,12 @@ function InnerForm() {
       const {data: profile}=await supabase.from("profiles").select("role").eq("id",data.user.id).maybeSingle();
       router.push(profile?.role==="admin"?(next?.startsWith("/admin")?next:"/admin"):next||"/dashboard");
       router.refresh();
-    }catch(e){setMessage(e instanceof Error?e.message:"No se pudo completar la operación.");setError(true)}
+    }catch(e){
+      const text=e instanceof Error?e.message:"";
+      // Sin conexión con el servidor de cuentas (red caída o servicio en mantenimiento).
+      const offline=/fetch|network|timed? ?out|abort|load failed/i.test(text);
+      setMessage(offline?"No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo en unos minutos.":text||"No se pudo completar la operación.");setError(true)
+    }
     finally{setBusy(false)}
   }
 
